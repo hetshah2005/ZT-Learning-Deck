@@ -89,7 +89,7 @@ function* counter(n) {
 }
 
 // 06 Conditionals & pattern matching
-role = "reader"
+let role = "reader"
 if (role === "admin") {
     console.log("full access");
 } else if (role === "editor") {
@@ -227,7 +227,7 @@ getUser()
 console.log("Other code is running...");
 
 // 3) async/await - the modern idiom, sugar over promises
-function getUser() {
+function getUser2() {
     return new Promise((resolve) => {
         console.log("Fetching user...");
         setTimeout(() => {
@@ -240,8 +240,161 @@ function getUser() {
 }
 async function main() {
     console.log("Program started");
-    const user = await getUser();
+    const user = await getUser2();
     console.log("User received:", user);
 }
 main();
 console.log("Other code is running...");
+
+// Practical Building Blocks : 01 File Handling
+
+import { readFileSync, writeFileSync, appendFileSync, existsSync, unlinkSync } from "node:fs";
+// import { readFile } from "node:fs/promises";
+import { createInterface } from "node:readline";
+import { createReadStream } from "node:fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import { ECDH } from "node:crypto";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const sourcepath = path.join(__dirname, "../data.txt");
+const destpath = path.join(__dirname, "../out.txt");
+
+// Read the whole file at once (sync - fine for scripts/startup)
+let contents = readFileSync(sourcepath, "utf8");
+console.log(contents);
+// Preferred in real request handlers: const contents = await readFile("data.txt", "utf8");
+
+// Write (overwrite) / append
+writeFileSync(destpath, "hello\n");
+appendFileSync(destpath, "more");
+contents = readFileSync(destpath, "utf8");
+console.log(contents);
+
+// Exists / delete
+if (existsSync(destpath)) {
+    unlinkSync(destpath);
+}
+
+// Line-by-line (memory-efficient, streamed)
+const rl = createInterface({ input: createReadStream(sourcepath) });
+for await (const line of rl) {
+    console.log(line);
+}
+
+// Practical Building Blocks : 02 Running Shell Commands
+
+import { execFile, spawn } from "node:child_process";
+import { promisify } from "node:util";
+const execFileAsync = promisify(execFile);
+
+// Preferred - args as an array, NOT a shell string (avoids shell injection)
+const { stdout } = await execFileAsync("ls", ["-la"]);
+console.log(stdout);
+
+// Streaming a long-running command's output
+const child = spawn("ping", ["-c", "4", "example.com"]);
+child.stdout.on("data", (chunk) => console.log(chunk.toString()));
+child.on("close", (code) => console.log("exit code", code));
+
+// NEVER build a shell string from user input with exec():
+// exec(`cat ${userInput}`)  <-  classic command-injection bug
+
+// Practical Building Blocks : 03 JSON Handling and Parsing
+
+const data = { name: "Zignuts", role: "TPM", team: 25 };
+const json = JSON.stringify(data, null, 2);   // null, 2 = pretty-print with 2-space indent
+
+let decoded;
+try {
+    decoded = JSON.parse(json);
+    console.log(decoded);
+} catch (e) {
+    throw new Error(`Invalid JSON: ${e.message}`);
+}
+
+// For validated, typed parsing (recommended for external input):
+import { z } from "zod";
+const UserZod = z.object({ name: z.string(), role: z.string(), team: z.number() });
+const userZ = UserZod.parse(decoded);   // throws a clear error on bad shape/types
+console.log(userZ);
+
+// Practical Building Blocks : 04 Common String Functions
+
+
+const str = "  hello world  ";
+const old = "world";
+const newValue = "JavaScript";
+const needle = "hello";
+const prefix = "hello";
+const suffix = "world";
+const no = 42;
+const arr = ["PHP", "Python", "JavaScript"];
+
+console.log(`Original: [${str}]`);
+// 1. Length
+console.log("Length:", str.length);
+// 2. Uppercase / lowercase
+console.log("Uppercase:", str.toUpperCase());
+console.log("Lowercase:", str.toLowerCase());
+// 3. Trim whitespace
+console.log("Trim:", `[${str.trim()}]`);
+// 4. Substring
+console.log("Substring:", str.slice(0, 5));
+// 5. Replace
+console.log("Replace:", str.replaceAll(old, newValue));
+// 6. Split
+console.log("Split:", str.trim().split(" "));
+// 7. Join
+console.log("Join:", arr.join(", "));
+// 8. Contains
+console.log("Contains:", str.includes(needle));
+// 9. Starts with / ends with
+console.log("Starts with:", str.trim().startsWith(prefix));
+console.log("Ends with:", str.trim().endsWith(suffix));
+// 10. Index of
+console.log("Index:", str.indexOf(needle));
+// 11. Pad
+console.log("Pad:", `[${"Javascript".padEnd(10)}]`);
+// 12. Repeat
+console.log("Repeat:", "JS ".repeat(3));
+// 13. Format
+console.log("Formatted:", String(no).padStart(5, "0"));
+
+// Practical Building Blocks : 04 Common Array Function
+
+a = [1, 2, 3, 4, 5, -2];
+b = [6, 7, 8];
+
+console.log("Original:", a);
+// 1. Map
+console.log("Map:", a.map(x => x * 2));
+// 2. Filter
+console.log("Filter:", a.filter(x => x > 0));
+// 3. Reduce
+console.log("Reduce (Sum):", a.reduce((c, x) => c + x, 0));
+// 4. Sort (creates a new sorted array)
+console.log("Sort:", [...a].sort((x, y) => x - y));
+// 5. Reverse
+console.log("Reverse:", [...a].reverse());
+// 6. Merge
+console.log("Merge:", [...a, ...b]);
+// 7. Unique
+console.log("Unique:", [...new Set([1, 2, 2, 3, 3, 4])]);
+// 8. Find first match
+console.log("Find:", a.find(x => x > 2) ?? null);
+// 9. Contains
+console.log("Contains 3:", a.includes(3));
+// 10. Length
+console.log("Length:", a.length);
+// 11. Slice
+console.log("Slice:", a.slice(0, 3));
+// 12. Flatten one level
+const nested = [[1, 2], [3, 4], [5, 6]];
+console.log("Flatten:", nested.flat());
+
+
+
+

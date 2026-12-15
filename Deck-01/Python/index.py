@@ -217,3 +217,144 @@ async def main():
     print(users)
 
 asyncio.run(main())
+
+# Practical Building Blocks : 01 File Handling
+
+from pathlib import Path
+
+sourcepath = Path(__file__).parent.parent / "data.txt"
+destpath = Path(__file__).parent.parent / "out.txt"
+# Read the whole file at once
+contents = Path(sourcepath).read_text()
+print(contents)
+
+# Write (overwrite) / append
+Path(destpath).write_text("hello\n")
+with open(destpath, "a") as f:
+    f.write("more")
+
+contents = Path(destpath).read_text()
+print(contents)
+
+# Exists / delete
+p = Path(destpath)
+if p.exists():
+    p.unlink()
+
+# Line-by-line (memory-efficient - file object is itself an iterator)
+with open(sourcepath) as f:
+    for line in f:
+        print(line, end="")
+
+
+# Practical Building Blocks : 02 Running Shell Commands
+import subprocess
+
+# Preferred modern API - no shell by default (safer)
+result = subprocess.run(
+    ["ls", "-la"],            # list of args, NOT a single string - avoids shell injection
+    capture_output=True, text=True, check=True,
+)
+print(result.stdout, result.returncode)
+
+# NEVER pass untrusted input with shell=True:
+filename =  "../data.txt"
+subprocess.run(["cat", filename])   # args list keeps this safe
+
+# Practical Building Blocks : 03 JSON Handling and Parsing
+
+import json
+data = {"name": "Zignuts", "role": "TPM", "team": 25}
+payload = json.dumps(data, indent=2)
+try:
+    decoded = json.loads(payload)
+    print()
+    print(decoded)
+except json.JSONDecodeError as e:
+    raise RuntimeError(str(e))
+
+# For validated, typed parsing (recommended for external input):
+from pydantic import BaseModel
+class User(BaseModel):
+    name: str
+    role: str
+    team: int
+
+user = User.model_validate_json(payload)   # raises a clear error on bad shape/types
+print("User Model Data : ",user)
+
+# Practical Building Blocks : 04 Common String Function
+
+s = "  hello world  "
+old = "world"
+new = "Python"
+needle = "hello"
+prefix = "hello"
+suffix = "world"
+n = 42
+arr = ["PHP", "Python", "JavaScript"]
+print(f"Original: [{s}]")
+# 1. Length
+print("Length:", len(s))
+# 2. Uppercase / lowercase
+print("Uppercase:", s.upper())
+print("Lowercase:", s.lower())
+# 3. Trim whitespace
+print("Trim:", f"[{s.strip()}]")
+# 4. Substring
+print("Substring:", s[0:5])
+# 5. Replace
+print("Replace:", s.replace(old, new))
+# 6. Split
+print("Split:", s.split())
+# 7. Join
+print("Join:", ", ".join(arr))
+# 8. Contains
+print("Contains:", needle in s)
+# 9. Starts with / ends with
+print("Starts with:", s.strip().startswith(prefix))
+print("Ends with:", s.strip().endswith(suffix))
+# 10. Index of
+print("Index:", s.find(needle))
+# 11. Pad
+print("Pad:", f"[{'Python'.ljust(10)}]")
+# 12. Repeat
+print("Repeat:", "Python " * 3)
+# 13. Format
+print("Formatted:", f"{n:05d}")
+
+# Practical Building Blocks : 04 Common Array Function
+
+from itertools import chain
+
+a = [1, 2, 3, 4, 5, -2]
+b = [6, 7, 8]
+
+print("Original:", a)
+
+# 1. Map
+print("Map:", [x * 2 for x in a])
+# 2. Filter
+print("Filter:", [x for x in a if x > 0])
+# 3. Reduce
+print("Reduce (Sum):", sum(a))
+# 4. Sort (creates a new sorted list)
+print("Sort:", sorted(a))
+# 5. Reverse
+print("Reverse:", list(reversed(a)))
+# 6. Merge
+print("Merge:", a + b)
+# 7. Unique
+print("Unique:", list(dict.fromkeys([1, 2, 2, 3, 3, 4])))
+# 8. Find first match
+found = next((x for x in a if x > 2), None)
+print("Find:", found)
+# 9. Contains
+print("Contains 3:", 3 in a)
+# 10. Length
+print("Length:", len(a))
+# 11. Slice
+print("Slice:", a[0:3])
+# 12. Flatten one level
+nested = [[1, 2], [3, 4], [5, 6]]
+print("Flatten:", list(chain.from_iterable(nested)))

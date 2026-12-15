@@ -8,3 +8,10 @@ __pycache__/
 
 # Environment variables
 .env
+
+# Node.js dependencies
+node_modules/
+
+# Package files
+package.json
+package-lock.json
