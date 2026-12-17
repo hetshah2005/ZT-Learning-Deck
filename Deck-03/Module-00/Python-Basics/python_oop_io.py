@@ -296,7 +296,7 @@ def fetch_mysql_student(student_id):
     Configure MYSQL_HOST, MYSQL_USER, MYSQL_PASSWORD, MYSQL_DATABASE.
     The database and students table must already exist.
     """
-    import mysql.connector
+    import mysql.connector # type: ignore
 
     connection = mysql.connector.connect(
         host=os.environ["MYSQL_HOST"],
@@ -331,7 +331,7 @@ def fetch_postgres_student(student_id):
     Configure PGHOST, PGDATABASE, PGUSER, PGPASSWORD.
     The database and students table must already exist.
     """
-    import psycopg2
+    import psycopg2 # type: ignore
 
     connection = psycopg2.connect(
         host=os.environ["PGHOST"],
