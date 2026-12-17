@@ -2,7 +2,7 @@
 PYTHON BASICS — RUNNABLE EXAMPLES
 
 Run with:
-    python python_fundamentals.py
+    python python_basics.py
 
 Set RUN_INTERACTIVE = False near the bottom to skip input prompts.
 The setup commands are documented in comments because they belong in

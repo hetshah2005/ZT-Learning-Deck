@@ -1,7 +1,7 @@
 # Python Basics --- Notes
 
 These notes explain the topics separately with focused snippets. The
-complete runnable demonstrations are in `python_fundamentals.py`.
+complete runnable demonstrations are in `python_baiscs.py`.
 
 ## 1. Introduction & Setup
 
